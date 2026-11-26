@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><title>Assignments</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><div class="brand">NUMCRUNCH</div><nav><a href="{{url_for('dashboard')}}">Dashboard</a><a href="{{url_for('assignments')}}">Assignments</a><a href="{{url_for('logout')}}">Logout</a></nav></header>
+<main class="container">
+<div class="page-title"><div><p class="eyebrow">ALL WORK</p><h1>Assignments</h1></div></div>
+<div class="table-wrap"><table><thead><tr><th>Assignment</th><th>Course</th><th>Deadline</th><th>Status</th><th>Review</th><th>Action</th></tr></thead><tbody>
+{% for a in assignments %}
+<tr><td><b>{{a['title']}}</b></td><td>{{a['code']}}</td><td>{{a['due_date']}}</td>
+<td>{% if a['submission_id'] %}<span class="status {{'late' if a['status']=='Late' else 'submitted'}}">{{a['status']}}</span>{% else %}<span class="status pending">Pending</span>{% endif %}</td>
+<td>{{a['review_status'] or 'Not submitted'}}</td>
+<td><a class="small-btn" href="{{url_for('submit_assignment',assignment_id=a['id'])}}">{{'Resubmit' if a['submission_id'] else 'Submit'}}</a></td></tr>
+{% endfor %}
+</tbody></table></div>
+</main>
+</body></html>

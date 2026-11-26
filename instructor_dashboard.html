@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><title>Instructor Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><div class="brand">NUMCRUNCH</div><nav><a href="{{url_for('instructor_dashboard')}}">Dashboard</a><a href="{{url_for('logout')}}">Logout</a></nav></header>
+<main class="container">
+<div class="hero"><div><p class="eyebrow">INSTRUCTOR PORTAL</p><h1>Instructor Dashboard</h1><p>Create assignments and review student submissions.</p></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="alert {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+<div class="two-col">
+<section class="form-card"><h2>Create Assignment</h2>
+<form method="POST" action="{{url_for('create_assignment')}}">
+<label>Course</label><select name="course_id" required>{% for c in courses %}<option value="{{c['id']}}">{{c['code']}} — {{c['name']}}</option>{% endfor %}</select>
+<label>Title</label><input name="title" required placeholder="Assignment title">
+<label>Description</label><textarea name="description" rows="4" placeholder="Assignment instructions"></textarea>
+<label>Due Date & Time</label><input type="datetime-local" name="due_date" required>
+<button class="btn primary full">Create Assignment</button></form></section>
+<section><h2>Assignments</h2><div class="mini-list">{% for a in assignments %}<div class="mini-item"><div><b>{{a['title']}}</b><small>{{a['course_name']}} · Due {{a['due_date']}}</small></div><span class="pill">{{a['submission_count']}} submissions</span></div>{% endfor %}</div></section>
+</div>
+<section class="section-head"><div><h2>Student Submissions</h2><p class="muted">Review work and provide marks/feedback.</p></div></section>
+<div class="table-wrap"><table><thead><tr><th>Student</th><th>Assignment</th><th>Submitted</th><th>Status</th><th>Review</th><th>Action</th></tr></thead><tbody>
+{% for s in submissions %}<tr><td><b>{{s['student_name']}}</b><br><small>{{s['code']}}</small></td><td>{{s['title']}}</td><td>{{s['submitted_at']}}</td><td><span class="status {{'late' if s['status']=='Late' else 'submitted'}}">{{s['status']}}</span></td><td>{{s['review_status']}}{% if s['marks'] is not none %} · {{s['marks']}}{% endif %}</td><td><a class="small-btn" href="{{url_for('review_submission',submission_id=s['id'])}}">Review</a></td></tr>{% else %}<tr><td colspan="6" class="empty">No submissions yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</main>
+</body></html>

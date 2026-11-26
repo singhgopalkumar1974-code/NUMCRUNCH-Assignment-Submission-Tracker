@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><title>Student Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header class="topbar"><div class="brand">NUMCRUNCH</div><nav><a href="{{url_for('dashboard')}}">Dashboard</a><a href="{{url_for('assignments')}}">Assignments</a><a href="{{url_for('logout')}}">Logout</a></nav></header>
+<main class="container">
+<div class="hero"><div><p class="eyebrow">STUDENT PORTAL</p><h1>Welcome, {{session['name']}} 👋</h1><p>Keep every assignment and deadline under control.</p></div></div>
+<div class="stats">
+  <div class="stat"><span>Total</span><b>{{total}}</b></div>
+  <div class="stat"><span>Submitted</span><b>{{submitted}}</b></div>
+  <div class="stat"><span>Pending</span><b>{{pending}}</b></div>
+  <div class="stat"><span>Late</span><b>{{late}}</b></div>
+</div>
+<section class="section-head"><div><h2>Upcoming & Recent Assignments</h2><p class="muted">Your submission progress at a glance.</p></div><a class="btn primary" href="{{url_for('assignments')}}">View All</a></section>
+<div class="cards">
+{% for a in assignments %}
+<div class="assignment-card">
+  <div class="card-top"><span class="pill">{{a['code']}}</span>
+    {% if a['submission_id'] %}<span class="status {{'late' if a['status']=='Late' else 'submitted'}}">{{a['status']}}</span>{% else %}<span class="status pending">Pending</span>{% endif %}
+  </div>
+  <h3>{{a['title']}}</h3><p>{{a['course_name']}}</p>
+  <div class="deadline">Due: <b>{{a['due_date']}}</b></div>
+  {% if a['submission_id'] %}
+    <div class="review">Review: {{a['review_status']}}{% if a['marks'] is not none %} · {{a['marks']}} marks{% endif %}</div>
+  {% else %}
+    <a class="btn secondary full" href="{{url_for('submit_assignment', assignment_id=a['id'])}}">Submit Assignment</a>
+  {% endif %}
+</div>
+{% else %}<div class="empty">No assignments available.</div>{% endfor %}
+</div>
+</main>
+</body></html>
